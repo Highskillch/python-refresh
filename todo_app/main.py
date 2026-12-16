@@ -2,17 +2,20 @@ from fastapi import FastAPI, HTTPException, Depends
 from database import engine, Base, get_db
 from sqlalchemy.orm import Session
 from models import Task
-from schemas import TypeTask
+from schemas import TypeTask, TaskResponse
+from typing import Optional
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI()
 
-@app.get('/tasks')
-def get_tasks(db:Session = Depends(get_db)):
-    db.query(Task).all()
-    return db.query(Task).all()
+@app.get('/tasks', response_model = list[TaskResponse])
+def get_tasks(is_done: Optional[bool] = None ,db:Session = Depends(get_db)):
+    query = db.query(Task)
+    if is_done is not None:
+        query = query.filter(Task.is_done == is_done)
+    return query.all()
 
-@app.post('/tasks')
+@app.post('/tasks', response_model = TaskResponse)
 def create_task(task:TypeTask, db:Session = Depends(get_db)):
     new_task = Task(title = task.TITLE)
     db.add(new_task)
@@ -20,7 +23,7 @@ def create_task(task:TypeTask, db:Session = Depends(get_db)):
     db.refresh(new_task)
     return new_task
 
-@app.put('/tasks/{task_id}/done')
+@app.put('/tasks/{task_id}/done', response_model = TaskResponse)
 def update_task(task_id:int, db: Session = Depends(get_db)):
     item = db.query(Task).filter(Task.id == task_id).first()
     if item is None:

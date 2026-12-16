@@ -2,5 +2,12 @@ from pydantic import BaseModel
 
 class TypeTask(BaseModel):
     TITLE: str
-    note: str = 'Запишите вашу задачу'
+
+class TaskResponse(BaseModel):
+    id: int
+    title: str
+    is_done: bool
+
+    class Config:
+        from_atributes = True
     
