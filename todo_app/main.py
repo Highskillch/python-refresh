@@ -33,7 +33,7 @@ def update_task(task_id:int, db: Session = Depends(get_db)):
     db.refresh(item)
     return item
 
-@app.delete('/task/{task_id}')
+@app.delete('/tasks/{task_id}')
 def delete_task(task_id:int, db: Session = Depends(get_db)):
     delete_item = db.query(Task).filter(Task.id == task_id).first()
     if delete_item is None:
@@ -41,3 +41,9 @@ def delete_task(task_id:int, db: Session = Depends(get_db)):
     db.delete(delete_item)
     db.commit()
     return {'status':'deleted','id': task_id}
+
+@app.delete('/tasks')
+def clear_complete_task(db: Session = Depends(get_db)):
+    delete_count = db.query(Task).filter(Task.is_done == True).delete()
+    db.commit()
+    return {'deleted_completed': delete_count}
