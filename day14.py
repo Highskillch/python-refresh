@@ -54,4 +54,4 @@ def delete_rate(rate_id:int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail=f'Запись с ID {rate_id} не найдена')
     db.delete(item)
     db.commit()
-    return {'status_code': 'delete', 'id': rate_id}
+    return {'status': 'delete', 'id': rate_id}
