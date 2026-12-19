@@ -19,3 +19,7 @@ class UserResponse(BaseModel):
     user_name : str
     class Config:
         from_attributes=True
+
+class UserWithTask(UserResponse):
+    tasks: list[TaskResponse] = []
+    
