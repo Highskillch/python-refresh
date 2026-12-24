@@ -1,6 +1,11 @@
 import bcrypt
 import jwt
 from datetime import datetime, timedelta, timezone
+from fastapi import Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from database import get_db
+from models import User
+from sqlalchemy.orm import Session
 
 SECRET_KEY = 'key_for_my_app'
 ALGORITM = 'HS256'
@@ -29,3 +34,14 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         plain_password.encode('utf-8'),
         hashed_password.encode('utf-8')
     )
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl='/login')
+
+def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+    username = decode_access_token(token)
+    if username is None:
+        raise HTTPException(status_code=401, detail='Недействительный или просроченый токен')
+    user=db.query(User).filter(User.username == username).first()
+    if user is None:
+            raise HTTPException(status_code=401, detail='Пользователь не найден')
+    return user
