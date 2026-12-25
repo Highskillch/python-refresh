@@ -5,9 +5,13 @@ from schemas import UserCreate, UserResponse, Token
 from models import User
 from security import hash_password, verify_password, create_access_token, decode_access_token, get_current_user
 from sqlalchemy.orm import Session
+from routers import task
+
+
 
 Base.metadata.create_all(bind = engine)
 app = FastAPI()
+app.include_router(task.router)
 
 @app.post('/register', response_model=UserResponse)
 def create_user(user:UserCreate, db: Session = Depends(get_db)):
