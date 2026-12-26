@@ -6,9 +6,12 @@ from fastapi.security import OAuth2PasswordBearer
 from database import get_db
 from models import User
 from sqlalchemy.orm import Session
+import os
+from dotenv import load_dotenv
 
-SECRET_KEY = 'key_for_my_app'
-ALGORITM = 'HS256'
+load_dotenv()
+SECRET_KEY = os.getenv('SECRET_KEY', 'fallback-secret-key')
+ALGORITM = os.getenv('ALGORITM', 'HS256')
 
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
